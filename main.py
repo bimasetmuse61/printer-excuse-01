@@ -25,7 +25,13 @@ def main() -> None:
     assert LINE.strip(), "entry must not be only white space"
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    entry_path = output_dir / "entry.txt"
+    entry_path.write_text(LINE, encoding="utf-8")
+    # Read back what was written: the judge reads exactly these bytes,
+    # so refuse a silent partial write instead of shipping it.
+    assert entry_path.read_text(encoding="utf-8") == LINE, (
+        "entry.txt round-trip mismatch"
+    )
 
 
 if __name__ == "__main__":
